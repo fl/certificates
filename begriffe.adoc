@@ -1,0 +1,236 @@
+[.columns]
+== Begriffe
+
+[.column]
+
+* key (key pair)
+* certificate signing request
+* certificate
+* key store
+* format
+
+[.column]
+* certification authority (CA)
+* certificate validation
+* Diffie–Hellman–Merkle key exchange
+
+== keys, keys, keys
+_Ein private key ist nicht alles, aber ohne private key ist alles nichts!_
+
+gibt es als
+
+* private key (mit oder ohne Passwort)
+* key pair
+* public key
+* certificate signing request (public key mit attributes)
+* certificate (signed public key mit attributes)
+* key store (_Eimer-Format_)
+
+[.columns]
+=== private key
+
+[.column]
+private key erzeugen
+
+[.column]
+[source, shell]
+----
+openssl genrsa -out privkey.pem 4096
+----
+
+=== key pair
+
+gemeint sind private key und public key, gemeinsam
+
+WARNING: irreführend
+
+ein key enthält immer einen "private" und einen "public" Teil
+
+[.columns]
+=== public key
+
+[.column]
+aus dem private key den passenden public key auslesen
+
+[.column]
+[source, shell]
+----
+openssl rsa \
+    -in privkey.pem \
+    -pubout \
+    -out pubkey.pem
+----
+
+[.columns]
+=== certificate signing request (CSR)
+
+[.column]
+mit einem key einen CSR erzeugen für eine CA. Übermittelt wird nur der public key, mit gewünschten Attributen.
+
+[.column]
+[source, shell]
+----
+openssl req \
+    -new -sha256 \
+    -key privkey.pem \
+    -out csr.pem
+----
+
+=== CSR Konfiguration
+
+[source, shell]
+----
+[req]
+distinguished_name = req_distinguished_name
+req_extensions = v3_req
+prompt = no
+[req_distinguished_name]
+C = DE
+ST = Bayern
+L = Murnau
+O = BG Klinikum Murnau
+OU = IT
+CN = wiki.pc.bgu-murnau.de
+emailAddress = team-konzern@bgu-murnau.de
+[v3_req]
+keyUsage = keyEncipherment, dataEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName = @alt_names
+[alt_names]
+DNS.1 = wiki.pc.bgu-murnau.de
+DNS.2 = wiki
+----
+
+=== CSR Verwirrung in Web-Applikationen
+
+verschiedene Web-Frontends oder Skripten automatisieren die zwei Schritte
+
+* key erzeugen
+* aus dem key einen CSR erzeugen
+
+WARNING: irreführend
+
+_hier kann leicht der EIndruck entstehen es würde sich nur um einen Prozess-Schritt handeln_
+
+=== certificate
+
+ein signierter public key
+
+mit Attributen
+
+bekommt man von der CA zurück
+
+=== key store
+
+* _Geldbeutel_ (wallet), der eine beliebige Anzahl von keys und certificates speichert
+* optional geschützt durch ein Kennwort, oder
+** PIN
+** Transport Passwort
+** Passphrase
+
+=== Formate
+
+keys, certificates und keystores können immer (meistens) auf zwei Arten dargestellt werden: _binär_ und _ASCII_
+
+[.highlight-blue%step]
+Warum?
+
+[%step]
+Weil:
+
+[.highlight-red%step]
+in einem Internet lange vor unserer Zeit gab es kein Unicode
+
+[%step]
+* 7-Bit ASCII (E-Mail)
+* FTP ASCII-Mode (schnellere übertragung)
+
+[.highlight-green%step]
+deswegen wurde _ASCII Armor_ erfunden!
+
+=== Formate
+
+* PKCS7 (.p7b, .p7s)
+* PKCS8 (.pfx)
+* PKCS12 (.p12, .pfx)
+* Java Key Store (.jks)
+* SAP Personal Security Environment (.pse)
+
+=== ASCII-Formate
+haben einen Header und einen Footer. Konvention:
+[source, shell]
+----
+-----<BEGIN OBJECT>-----
+ASCII ARMORED CONTENT, 65 Spalten
+-----<END OBJECT>-----
+----
+
+z.B.:
+[source, shell]
+----
+-----BEGIN PRIVATE KEY-----
+tcoafcdFtwM2yw9+S57I+hOHD/G2BMIbSSky1HDFETCVo+2zXNRt6CqglgBZXEcc
+v/V8UyMwN0VWexIFiJOjTFrjc90AufikZ3FmvRO9zdhWqGBa0n2/hdSk9H8g4bJt
+FFrWui6rIbaRBPzYkQ7IdDU8qiTlwWxLKBU11pkrvL4rUMD+Dfgd7FHO9IAIudOp
+-----BEGIN PRIVATE KEY-----
+
+----
+
+=== Binärformate
+* Vorsicht beim speichern/öffnen/konvertieren
+* mit CLI oder GUI-Tools bearbeiten
+
+== Verfahren
+
+* certification authority (CA)
+* certificate validation
+* Diffie–Hellman–Merkle key exchange
+
+===  certification authority (CA)
+===  certificate validation
+===  Diffie–Hellman–Merkle key exchange
+
+
+
+
+
+//
+// #!/usr/bin/env sh
+// #
+//
+// HOST="wiki"
+//
+// #-------------------------------------------------------------------------#
+// CONFEXT=".conf"
+// PRIVEXT=".key"
+// CSREXT=".csr"
+//
+// PEM=".pem"
+//
+// CONFIG="$HOST$CONFEXT"
+// PRIVKEY="$HOST$PRIVEXT$PEM"
+// CSR="$HOST$CSREXT$PEM"
+//
+// openssl genrsa -out "$PRIVKEY"  4096
+//
+// openssl req -new -sha256 -key "$PRIVKEY" -out "$CSR" -config "$CONFIG"
+
+// [req]
+// distinguished_name = req_distinguished_name
+// req_extensions = v3_req
+// prompt = no
+// [req_distinguished_name]
+// C = DE
+// ST = Bayern
+// L = Murnau
+// O = BG Klinikum Murnau
+// OU = IT
+// CN = wiki.pc.bgu-murnau.de
+// emailAddress = team-konzern@bgu-murnau.de
+// [v3_req]
+// keyUsage = keyEncipherment, dataEncipherment
+// extendedKeyUsage = serverAuth
+// subjectAltName = @alt_names
+// [alt_names]
+// DNS.1 = wiki.pc.bgu-murnau.de
+// DNS.2 = wiki
